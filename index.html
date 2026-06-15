@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduIntelligence · Plataforma Analítica</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════ */
+:root {
+  --navy:#07074E; --navy-mid:#0F1465; --navy-lt:#EEEEF9;
+  --orange:#E87202; --orange-lt:#FEF3E8;
+  --bg:#F2F2F2; --surface:#FFFFFF; --surface-2:#F8F8FB;
+  --border:#E4E4EF;
+  --t1:#07074E; --t2:#44446A; --t3:#8888AA; --t4:#BBBBCC;
+  --bad:#CC1B00; --bad-bg:#FFF0EE; --bad-bd:rgba(204,27,0,.18);
+  --warn:#B87800; --warn-bg:#FFFBEB; --warn-bd:rgba(184,120,0,.18);
+  --good:#009F00; --good-bg:#F0FDF0; --good-bd:rgba(0,159,0,.18);
+  --r:8px;
+  --shadow:0 2px 14px rgba(7,7,78,.09),0 1px 3px rgba(7,7,78,.05);
+  --shadow-sm:0 1px 4px rgba(7,7,78,.06);
+}
+*,*::before,*::after { box-sizing:border-box; margin:0; padding:0 }
+html, body { height:100%; overflow:hidden }
+body { font-family:'Inter',sans-serif; background:#C8C8D4;
+       display:flex; align-items:center; justify-content:center;
+       -webkit-font-smoothing:antialiased }
+
+/* ═══════════════════════════════════════════════
+   SHELL: dashboard 1280px + panel Claude 380px
+═══════════════════════════════════════════════ */
+.app-shell {
+  display:flex;
+  width:1680px;
+  height:850px;
+  box-shadow:0 16px 80px rgba(0,0,0,.32);
+  border-radius:10px;
+  overflow:hidden;
+}
+
+/* ═══════════════════════════════════════════════
+   DASHBOARD (todo el código original del wireframe)
+═══════════════════════════════════════════════ */
+.canvas {
+  width:1280px; min-width:1280px; height:850px;
+  background:var(--bg); display:flex; overflow:hidden;
+}
+
+/* SIDEBAR */
+.sidebar { width:210px; min-width:210px; background:var(--navy);
+           display:flex; flex-direction:column; padding:0 0 14px }
+.sidebar-brand { padding:15px 15px 13px;
+                 border-bottom:1px solid rgba(255,255,255,.08);
+                 display:flex; align-items:center; gap:9px; flex-shrink:0 }
+.brand-icon { display:flex; gap:2.5px; align-items:flex-end }
+.brand-icon span { display:block; border-radius:1.5px; background:white }
+.brand-icon span:nth-child(1){width:7px;height:8px}
+.brand-icon span:nth-child(2){width:7px;height:12px}
+.brand-icon span:nth-child(3){width:7px;height:17px}
+.brand-icon span:nth-child(4){width:7px;height:10px}
+.brand-icon span:nth-child(5){width:7px;height:14px}
+.brand-icon span:nth-child(6){width:7px;height:19px}
+.brand-name { font-size:11px; font-weight:800; color:rgba(255,255,255,.92); line-height:1.25 }
+.brand-sub  { font-size:8px; color:rgba(255,255,255,.28); margin-top:1px }
+.nav { flex:1; padding:6px 9px 4px; display:flex; flex-direction:column; overflow:hidden }
+.nav-section { font-size:7.5px; font-weight:700; color:rgba(255,255,255,.22);
+               letter-spacing:1.2px; text-transform:uppercase; padding:9px 7px 3px }
+.nav-item { display:flex; align-items:flex-start; gap:9px; padding:7px 9px;
+            border-radius:7px; cursor:pointer; margin-bottom:1px; position:relative }
+.nav-item.active { background:rgba(255,255,255,.11) }
+.nav-item.active::before { content:''; position:absolute; left:0; top:50%; transform:translateY(-50%);
+                            width:3px; height:60%; background:var(--orange); border-radius:0 2px 2px 0 }
+.nav-item:hover:not(.active) { background:rgba(255,255,255,.05) }
+.nav-num { width:20px; height:20px; border-radius:50%; background:rgba(255,255,255,.1);
+           color:rgba(255,255,255,.28); font-size:9px; font-weight:700;
+           display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px }
+.nav-item.active .nav-num { background:var(--orange); color:#fff }
+.nav-text { flex:1; min-width:0 }
+.nav-title { font-size:10.5px; font-weight:600; color:rgba(255,255,255,.36); line-height:1.3 }
+.nav-item.active .nav-title { color:#fff; font-weight:700 }
+.nav-item:hover:not(.active) .nav-title { color:rgba(255,255,255,.7) }
+.nav-sub { font-size:8.5px; color:rgba(255,255,255,.18); margin-top:1.5px; line-height:1.3 }
+.nav-item.active .nav-sub { color:rgba(255,255,255,.45) }
+.nav-divider { height:1px; background:rgba(255,255,255,.07); margin:3px 7px }
+.sidebar-footer { padding:9px 15px; border-top:1px solid rgba(255,255,255,.08); flex-shrink:0 }
+.footer-label { font-size:7.5px; text-transform:uppercase; letter-spacing:.8px; color:rgba(255,255,255,.22); margin-bottom:2px }
+.footer-val { font-size:10.5px; font-weight:600; color:rgba(255,255,255,.58) }
+
+/* MAIN */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0 }
+
+/* HEADER */
+.header { background:var(--surface); border-bottom:1px solid var(--border);
+          padding:0 20px; height:54px; display:flex; align-items:center; gap:12px;
+          flex-shrink:0; position:relative }
+.header::after { content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+                 background:linear-gradient(90deg,var(--navy) 0%,var(--navy-mid) 28%,var(--orange) 66%,#F4D25A 100%) }
+.header-left { display:flex; flex-direction:column; gap:1.5px }
+.header-title { font-size:15px; font-weight:800; color:var(--navy); letter-spacing:-.3px; line-height:1 }
+.header-sub { font-size:10px; color:var(--t3); font-style:italic }
+.header-sub strong { color:var(--orange); font-style:normal; font-weight:600 }
+.header-right { margin-left:auto; display:flex; align-items:center; gap:6px }
+.filter { display:flex; align-items:center; gap:4px; background:var(--surface-2);
+          border:1px solid var(--border); border-radius:20px; padding:3px 10px;
+          font-size:9.5px; color:var(--t2); cursor:pointer; white-space:nowrap }
+.filter-dot { width:5px; height:5px; border-radius:50%; background:var(--orange); flex-shrink:0 }
+.filter-arrow { color:var(--t4); font-size:8px; margin-left:1px }
+.filter.af { background:var(--navy-lt); border-color:rgba(7,7,78,.18); color:var(--navy); font-weight:600 }
+.filter.af .filter-dot { background:var(--navy) }
+.period-card { display:flex; align-items:center; gap:7px; background:var(--surface-2);
+               border:1px solid var(--border); border-radius:var(--r); padding:4px 11px }
+.period-icon { width:26px; height:26px; border-radius:5px; background:var(--border);
+               display:flex; align-items:center; justify-content:center; font-size:12px; flex-shrink:0 }
+.period-main { font-size:10.5px; font-weight:600; color:var(--t1); line-height:1.2 }
+.period-sub  { font-size:8px; color:var(--t3); margin-top:1px }
+.period-live { display:flex; align-items:center; gap:3px; font-size:7.5px; font-weight:600; color:var(--good); margin-top:1.5px }
+.live-dot { width:5px; height:5px; border-radius:50%; background:var(--good);
+            animation:blink 1.8s ease-in-out infinite; flex-shrink:0 }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+.content { padding:11px 18px 11px; display:flex; flex-direction:column; gap:9px; height:796px }
+
+/* KPI STRIP */
+.kpi-strip { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; height:96px; flex-shrink:0 }
+.kpi { background:var(--surface); border:1px solid var(--border); border-left:none;
+       border-radius:var(--r); padding:13px 14px 11px 18px; box-shadow:var(--shadow);
+       position:relative; overflow:hidden; display:flex; flex-direction:column; height:96px }
+.kpi::before { content:''; position:absolute; top:0; left:0; bottom:0; width:5px; border-radius:var(--r) 0 0 var(--r) }
+.kpi.k-orange::before { background:linear-gradient(180deg,var(--orange) 0%,rgba(232,114,2,.08) 100%) }
+.kpi.k-good::before   { background:linear-gradient(180deg,var(--good) 0%,rgba(0,159,0,.08) 100%) }
+.kpi.k-warn::before   { background:linear-gradient(180deg,var(--warn) 0%,rgba(184,120,0,.08) 100%) }
+.kpi-icon { position:absolute; top:11px; right:11px; width:30px; height:30px; border-radius:7px;
+            display:flex; align-items:center; justify-content:center; font-size:14px }
+.kpi.k-orange .kpi-icon { background:rgba(232,114,2,.09) }
+.kpi.k-good   .kpi-icon { background:rgba(0,159,0,.08) }
+.kpi.k-warn   .kpi-icon { background:rgba(184,120,0,.08) }
+.kpi-label { font-size:8.5px; font-weight:700; color:var(--t3); text-transform:uppercase; letter-spacing:.8px; margin-bottom:4px }
+.kpi-value { font-size:26px; font-weight:800; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-.5px; margin-bottom:5px }
+.kpi-value.v-orange { color:var(--orange) }
+.kpi-value.v-good   { color:var(--good) }
+.kpi-value.v-warn   { color:var(--warn) }
+.kpi-value sup { font-size:13px; font-weight:400; color:var(--t3) }
+.kpi-bottom { display:flex; align-items:center; gap:5px; margin-top:auto; flex-wrap:wrap }
+.b { display:inline-flex; padding:2px 8px; border-radius:20px; font-size:9.5px; font-weight:700; white-space:nowrap }
+.b.solid-warn  { background:var(--warn); color:#fff }
+.b.soft-good   { background:var(--good-bg); color:var(--good) }
+.b.soft-warn   { background:var(--warn-bg); color:var(--warn) }
+.b.soft-orange { background:var(--orange-lt); color:var(--orange) }
+.b-text { font-size:9.5px; color:var(--t3) }
+
+/* GRID PRINCIPAL */
+.main-grid { display:grid; grid-template-columns:3fr 2fr; gap:9px; height:544px; flex-shrink:0 }
+.left-col  { display:flex; flex-direction:column; gap:9px; height:544px; overflow:hidden }
+.right-col { display:flex; flex-direction:column; gap:9px; height:544px; overflow:hidden }
+
+/* Panel base */
+.panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--r);
+         box-shadow:var(--shadow-sm); overflow:hidden; display:flex; flex-direction:column }
+.panel-hdr { display:flex; align-items:center; justify-content:space-between; padding:7px 13px;
+             background:var(--surface-2); border-bottom:1px solid var(--border); flex-shrink:0; gap:8px }
+.panel-title { font-size:9.5px; font-weight:700; color:var(--navy); letter-spacing:.3px;
+               text-transform:uppercase; white-space:nowrap }
+.comp-tabs { display:flex; gap:3px; flex-shrink:0 }
+.comp-btn { font-size:8px; font-weight:600; padding:2px 8px; border-radius:20px;
+            cursor:pointer; border:1px solid var(--border); background:var(--surface); color:var(--t3) }
+.comp-btn.active { background:var(--navy); color:white; border-color:var(--navy) }
+
+/* TABLA P&L */
+.er-panel { height:323px; flex-shrink:0 }
+.er-table { width:100%; border-collapse:collapse; font-size:10px; table-layout:fixed }
+.er-table thead tr { background:var(--surface-2) }
+.er-table th { padding:5px 4px; font-size:7.5px; font-weight:700; text-transform:uppercase;
+               letter-spacing:.4px; color:var(--t3); border-bottom:1px solid var(--border);
+               white-space:nowrap; overflow:visible }
+.er-table th:first-child { text-align:left; width:148px; padding-left:8px }
+.er-table th.r    { text-align:right; width:64px }
+.er-table th.rpct { text-align:right; width:38px; font-size:7px }
+.er-table th.rpct-sep { text-align:right; width:44px; font-size:7px; padding-right:14px }
+.er-table td.pct-sep  { text-align:right; font-size:9px; color:var(--t3); padding-right:14px }
+.er-table th.barcol { text-align:center; width:148px }
+.er-table th.lolcol { text-align:center; width:130px }
+.er-table th.sep { border-left:2px solid var(--orange); color:var(--orange); font-weight:800 }
+.er-table td { padding:4.5px 4px; border-bottom:1px solid var(--surface-2);
+               white-space:nowrap; font-variant-numeric:tabular-nums; height:29px }
+.er-table td:first-child { color:var(--t2); font-weight:400; padding-left:8px }
+.er-table td.r   { text-align:right; color:var(--t2) }
+.er-table td.pct { text-align:right; font-size:9px; color:var(--t3) }
+.er-table td.sep { border-left:2px solid rgba(232,114,2,.2) }
+.er-table tr.sub td { background:rgba(7,7,78,.024); font-weight:700; border-top:1px solid var(--border); border-bottom:1px solid var(--border) }
+.er-table tr.sub td:first-child { color:var(--navy) }
+.er-table tr.tot td { background:var(--navy-lt); font-weight:800; color:var(--navy); border-top:2px solid var(--navy) }
+.er-table tr:not(.sub):not(.tot):hover td { background:var(--orange-lt) }
+
+/* MINIBAR */
+.mini-bar-cell { padding:3px 6px; height:29px }
+.mini-bar-wrap { position:relative; width:100%; height:100%; display:flex; align-items:center }
+.mini-bar-axis { position:absolute; left:38%; top:4px; bottom:4px; width:1px; background:var(--border) }
+.mini-bar { height:8px; border-radius:2px; position:absolute; top:50%; transform:translateY(-50%) }
+.mini-bar.pos { background:var(--good); left:38% }
+.mini-bar.neg { background:var(--bad); right:62% }
+.mini-val { font-size:8.5px; font-weight:700; white-space:nowrap; position:absolute; top:50%; transform:translateY(-50%) }
+.mini-val.pos { color:var(--good) }
+.mini-val.neg { color:var(--bad) }
+.mini-val.neu { color:var(--t3); left:50%; transform:translate(-50%,-50%) }
+
+/* LOLLIPOP */
+.lol-cell { padding:3px 4px; height:29px }
+.lol-wrap  { position:relative; width:100%; height:100%; display:flex; align-items:center }
+.lol-axis  { position:absolute; left:38%; top:6px; bottom:6px; width:1px; background:var(--border) }
+.lol-val   { font-size:8px; font-weight:700; white-space:nowrap; position:absolute; top:50%; transform:translateY(-50%) }
+.lol-val.pos { color:var(--good) }
+.lol-val.neg { color:var(--bad) }
+.lol-val.neu { color:var(--t3); left:38%; transform:translate(-50%,-50%) }
+
+/* WATERFALL */
+.wf-panel  { height:212px; flex-shrink:0 }
+.wf-inner  { padding:8px 13px 7px; height:calc(212px - 33px); display:flex; flex-direction:column }
+.wf-legend { display:flex; gap:12px; flex-shrink:0; margin-bottom:5px }
+.wf-leg    { display:flex; align-items:center; gap:4px; font-size:8px; color:var(--t2) }
+.wf-dot    { width:9px; height:9px; border-radius:2px }
+.wf-canvas-wrap { flex:1; position:relative }
+
+/* LÍNEAS */
+.lines-panel { height:323px; flex-shrink:0 }
+.lines-inner { padding:9px 13px 8px; height:calc(323px - 33px); display:flex; flex-direction:column }
+.chart-legend { display:flex; gap:12px; flex-shrink:0; margin-bottom:6px }
+.leg-item { display:flex; align-items:center; gap:4px; font-size:8.5px; color:var(--t2) }
+.leg-dot  { width:8px; height:8px; border-radius:50% }
+.lines-canvas-wrap { flex:1; position:relative }
+
+/* SEGMENTOS */
+.seg-grid  { display:grid; grid-template-columns:1fr 1fr; gap:9px; height:212px; flex-shrink:0 }
+.seg-panel { background:var(--surface); border:1px solid var(--border); border-radius:var(--r);
+             box-shadow:var(--shadow-sm); overflow:hidden; display:flex; flex-direction:column }
+.seg-body  { padding:10px 12px; flex:1; display:flex; flex-direction:column; gap:8px; overflow:hidden }
+.seg-bar-wrap { height:7px; background:var(--bg); border-radius:4px; overflow:hidden; margin:2px 0 }
+.seg-bar      { height:100%; border-radius:4px }
+
+/* NARRATIVA */
+.narr { background:var(--surface); border:1px solid var(--border); border-left:4px solid var(--orange);
+        border-radius:0 var(--r) var(--r) 0; padding:10px 14px; box-shadow:var(--shadow-sm);
+        flex-shrink:0; display:flex; align-items:stretch; gap:13px }
+.narr-tags { display:flex; flex-direction:column; gap:4px; flex-shrink:0; justify-content:flex-start; padding-top:1px }
+.ntag { font-size:7.5px; font-weight:700; padding:2px 7px; border-radius:3px;
+        border:1px solid var(--border); background:var(--surface-2); color:var(--t3);
+        text-transform:uppercase; letter-spacing:.5px; white-space:nowrap }
+.ntag.orange { background:var(--orange-lt); color:var(--orange); border-color:rgba(232,114,2,.2) }
+.ntag.navy   { background:var(--navy-lt);   color:var(--navy);   border-color:rgba(7,7,78,.15) }
+.ntag.good   { background:var(--good-bg);   color:var(--good);   border-color:var(--good-bd) }
+.ntag.warn   { background:var(--warn-bg);   color:var(--warn);   border-color:var(--warn-bd) }
+.narr-sep  { width:1px; background:var(--border); align-self:stretch; flex-shrink:0 }
+.narr-text { font-size:11px; color:var(--t1); line-height:1.68; flex:1; align-self:center }
+.narr-text strong { color:var(--orange); font-weight:700 }
+.narr-text em     { color:var(--navy); font-style:normal; font-weight:600 }
+.narr-text .neg   { color:var(--bad); font-weight:600 }
+.narr-text .pos   { color:var(--good); font-weight:600 }
+.narr-alert { background:var(--warn-bg); border:1px solid var(--warn-bd); border-radius:6px;
+              padding:8px 11px; font-size:9.5px; font-weight:600; color:var(--warn);
+              line-height:1.5; flex-shrink:0; align-self:center; width:260px }
+
+/* ═══════════════════════════════════════════════
+   PANEL CLAUDE — columna derecha 380px
+═══════════════════════════════════════════════ */
+.claude-panel {
+  width:380px; min-width:380px; height:850px;
+  background:var(--surface);
+  border-left:1px solid var(--border);
+  display:flex; flex-direction:column;
+}
+.claude-header {
+  padding:14px 18px 12px;
+  background:var(--navy);
+  flex-shrink:0;
+  display:flex; align-items:center; gap:10px;
+}
+.claude-logo {
+  width:28px; height:28px; border-radius:6px;
+  background:var(--orange);
+  display:flex; align-items:center; justify-content:center;
+  font-size:14px; flex-shrink:0;
+}
+.claude-hdr-text { flex:1 }
+.claude-hdr-title { font-size:12px; font-weight:800; color:#fff; letter-spacing:-.2px }
+.claude-hdr-sub   { font-size:9px; color:rgba(255,255,255,.4); margin-top:1px }
+.claude-status {
+  width:8px; height:8px; border-radius:50%;
+  background:var(--good);
+  box-shadow:0 0 0 2px rgba(0,159,0,.25);
+  flex-shrink:0;
+}
+
+/* Botones de análisis rápido */
+.claude-actions {
+  padding:12px 14px 10px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.claude-actions-label {
+  font-size:8px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.8px; color:var(--t3); margin-bottom:8px;
+}
+.action-btns {
+  display:flex; flex-wrap:wrap; gap:5px;
+}
+.action-btn {
+  font-size:9.5px; font-weight:600; padding:5px 11px;
+  border-radius:20px; border:1px solid var(--border);
+  background:var(--surface-2); color:var(--t2);
+  cursor:pointer; transition:all .15s; white-space:nowrap;
+}
+.action-btn:hover {
+  background:var(--navy-lt); border-color:rgba(7,7,78,.2); color:var(--navy);
+}
+.action-btn:active { transform:scale(.97) }
+
+/* Área de chat */
+.claude-chat {
+  flex:1; overflow-y:auto; padding:14px;
+  display:flex; flex-direction:column; gap:12px;
+  scroll-behavior:smooth;
+}
+.claude-chat::-webkit-scrollbar { width:4px }
+.claude-chat::-webkit-scrollbar-track { background:transparent }
+.claude-chat::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px }
+
+/* Mensajes */
+.msg {
+  display:flex; flex-direction:column; gap:3px;
+  max-width:100%;
+}
+.msg-label {
+  font-size:8px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.6px; color:var(--t3);
+}
+.msg-bubble {
+  padding:10px 13px; border-radius:10px;
+  font-size:12px; line-height:1.65; color:var(--t1);
+}
+.msg.user .msg-bubble {
+  background:var(--navy-lt); color:var(--navy);
+  border-radius:10px 10px 3px 10px;
+  font-weight:500;
+}
+.msg.assistant .msg-bubble {
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:3px 10px 10px 10px;
+}
+.msg.assistant .msg-bubble strong { color:var(--orange) }
+.msg.assistant .msg-bubble .pos   { color:var(--good); font-weight:600 }
+.msg.assistant .msg-bubble .neg   { color:var(--bad); font-weight:600 }
+.msg.assistant .msg-bubble em     { color:var(--navy); font-style:normal; font-weight:600 }
+
+/* Estado de carga */
+.msg.loading .msg-bubble {
+  display:flex; align-items:center; gap:6px;
+  color:var(--t3); font-style:italic;
+}
+.dots span {
+  display:inline-block; width:5px; height:5px;
+  border-radius:50%; background:var(--t4);
+  animation:dot 1.4s ease-in-out infinite;
+}
+.dots span:nth-child(2) { animation-delay:.2s }
+.dots span:nth-child(3) { animation-delay:.4s }
+@keyframes dot { 0%,80%,100%{transform:scale(.7);opacity:.4} 40%{transform:scale(1);opacity:1} }
+
+/* Input */
+.claude-input-wrap {
+  padding:12px 14px;
+  border-top:1px solid var(--border);
+  flex-shrink:0;
+  background:var(--surface);
+}
+.input-row {
+  display:flex; gap:8px; align-items:flex-end;
+}
+.claude-input {
+  flex:1; resize:none; border:1px solid var(--border);
+  border-radius:10px; padding:9px 12px;
+  font-family:'Inter',sans-serif; font-size:12px; color:var(--t1);
+  background:var(--surface-2); outline:none; line-height:1.5;
+  max-height:100px; overflow-y:auto;
+  transition:border-color .15s;
+}
+.claude-input:focus { border-color:rgba(7,7,78,.35) }
+.claude-input::placeholder { color:var(--t4) }
+.send-btn {
+  width:34px; height:34px; border-radius:8px; flex-shrink:0;
+  background:var(--navy); color:white; border:none;
+  cursor:pointer; font-size:15px;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .15s; flex-shrink:0;
+}
+.send-btn:hover { background:var(--orange) }
+.send-btn:disabled { background:var(--border); cursor:not-allowed }
+
+/* Pie del panel */
+.claude-footer {
+  padding:8px 14px;
+  font-size:8.5px; color:var(--t4); text-align:center;
+  border-top:1px solid var(--border);
+  flex-shrink:0;
+}
+.claude-footer span { color:var(--orange); font-weight:600 }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ═══════════ DASHBOARD ═══════════ -->
+  <div class="canvas">
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div>
+          <div class="brand-name">EduIntelligence</div>
+          <div class="brand-sub">Academy</div>
+        </div>
+      </div>
+      <nav class="nav">
+        <div class="nav-section">General</div>
+        <div class="nav-item">
+          <div class="nav-num">1</div>
+          <div class="nav-text"><div class="nav-title">Resumen Ejecutivo</div><div class="nav-sub">Estado · Alerta · Decisión</div></div>
+        </div>
+        <div class="nav-item">
+          <div class="nav-num">2</div>
+          <div class="nav-text"><div class="nav-title">Tendencias</div><div class="nav-sub">Evolución · 4 indicadores</div></div>
+        </div>
+        <div class="nav-divider"></div>
+        <div class="nav-section">Estado Financiero</div>
+        <div class="nav-item active">
+          <div class="nav-num">3</div>
+          <div class="nav-text"><div class="nav-title">Estado de Resultados</div><div class="nav-sub">P&amp;L · Comparativo · Drivers</div></div>
+        </div>
+        <div class="nav-item">
+          <div class="nav-num">4</div>
+          <div class="nav-text"><div class="nav-title">Balance General</div><div class="nav-sub">Activo · Pasivo · Patrimonio</div></div>
+        </div>
+        <div class="nav-item">
+          <div class="nav-num">5</div>
+          <div class="nav-text"><div class="nav-title">Flujo de Efectivo</div><div class="nav-sub">Operativo · Inversión · Neto</div></div>
+        </div>
+        <div class="nav-divider"></div>
+        <div class="nav-section">Análisis</div>
+        <div class="nav-item">
+          <div class="nav-num">6</div>
+          <div class="nav-text"><div class="nav-title">Ingresos</div><div class="nav-sub">Tendencia · vs AA · vs Ppto</div></div>
+        </div>
+        <div class="nav-item">
+          <div class="nav-num">7</div>
+          <div class="nav-text"><div class="nav-title">Costo de Ventas</div><div class="nav-sub">Evolución · Acumulado</div></div>
+        </div>
+        <div class="nav-item">
+          <div class="nav-num">8</div>
+          <div class="nav-text"><div class="nav-title">Utilidad</div><div class="nav-sub">Waterfall · Margen · EBITDA</div></div>
+        </div>
+        <div class="nav-divider"></div>
+        <div class="nav-section">Indicadores</div>
+        <div class="nav-item">
+          <div class="nav-num">13</div>
+          <div class="nav-text"><div class="nav-title">Diagnóstico Financiero</div><div class="nav-sub">Síntesis · Recomendaciones</div></div>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="footer-label">Período activo</div>
+        <div class="footer-val">Dic 2022 · YTD 12m</div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <div class="header">
+        <div class="header-left">
+          <div class="header-title">Estado de Resultados</div>
+          <div class="header-sub">Expresado en miles $ · ¿Qué explica la <strong>diferencia entre resultado real y presupuesto</strong>?</div>
+        </div>
+        <div class="header-right">
+          <div class="filter af"><span class="filter-dot"></span>Presupuesto<span class="filter-arrow">▾</span></div>
+          <div class="filter af"><span class="filter-dot"></span>2022<span class="filter-arrow">▾</span></div>
+          <div class="filter"><span class="filter-dot"></span>Mes · Todas<span class="filter-arrow">▾</span></div>
+          <div class="filter"><span class="filter-dot"></span>Sociedad · Todas<span class="filter-arrow">▾</span></div>
+          <div class="period-card">
+            <div class="period-icon">📅</div>
+            <div>
+              <div class="period-main">Dic 2022 · YTD 12m</div>
+              <div class="period-sub">Año fiscal cerrado</div>
+              <div class="period-live"><span class="live-dot"></span>Último dato disponible</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- KPI STRIP -->
+        <div class="kpi-strip">
+          <div class="kpi k-orange">
+            <div class="kpi-icon">📊</div>
+            <div class="kpi-label">EBITDA · YTD 2022</div>
+            <div class="kpi-value v-orange">62.173<sup>K</sup></div>
+            <div class="kpi-bottom"><span class="b soft-orange">Margen 18.6%</span><span class="b-text">Acumulado anual</span></div>
+          </div>
+          <div class="kpi k-good">
+            <div class="kpi-icon">💰</div>
+            <div class="kpi-label">Utilidad Neta · YTD 2022</div>
+            <div class="kpi-value v-good">27.379<sup>K</sup></div>
+            <div class="kpi-bottom"><span class="b soft-good">▲ 83.8% vs AA</span><span class="b soft-warn">▼ 12.1% vs Ppto</span></div>
+          </div>
+          <div class="kpi k-warn">
+            <div class="kpi-icon">%</div>
+            <div class="kpi-label">Margen Neto · YTD 2022</div>
+            <div class="kpi-value v-warn">12.6<sup>%</sup></div>
+            <div class="kpi-bottom"><span class="b solid-warn">Bajo obj. 15%</span><span class="b-text">Mejor mes: Dic 40.1%</span></div>
+          </div>
+        </div>
+
+        <!-- GRID PRINCIPAL -->
+        <div class="main-grid">
+          <div class="left-col">
+
+            <!-- TABLA P&L -->
+            <div class="panel er-panel">
+              <div class="panel-hdr">
+                <span class="panel-title">Estado de Resultados · YTD 2022</span>
+                <div class="comp-tabs">
+                  <div class="comp-btn active">vs Presupuesto</div>
+                  <div class="comp-btn">vs Año Anterior</div>
+                  <div class="comp-btn">vs Mes Anterior</div>
+                </div>
+              </div>
+              <table class="er-table">
+                <thead>
+                  <tr>
+                    <th>Descripción</th>
+                    <th class="r">Presupuesto</th>
+                    <th class="rpct-sep">%</th>
+                    <th class="r sep">Real YTD</th>
+                    <th class="rpct">%</th>
+                    <th class="barcol">Variación $</th>
+                    <th class="lolcol">Var %</th>
+                  </tr>
+                </thead>
+                <tbody id="erTbody"></tbody>
+              </table>
+            </div>
+
+            <!-- WATERFALL -->
+            <div class="panel wf-panel">
+              <div class="panel-hdr">
+                <span class="panel-title">Puente de variación · Real vs Presupuesto</span>
+                <span style="font-size:8px;font-weight:600;color:var(--bad);background:var(--bad-bg);padding:2px 8px;border-radius:20px;border:1px solid var(--bad-bd)">Gap Utilidad Neta: -3.816K</span>
+              </div>
+              <div class="wf-inner">
+                <div class="wf-legend">
+                  <div class="wf-leg"><div class="wf-dot" style="background:var(--good)"></div>Favorable</div>
+                  <div class="wf-leg"><div class="wf-dot" style="background:var(--bad)"></div>Desfavorable</div>
+                  <div class="wf-leg"><div class="wf-dot" style="background:var(--navy);opacity:.7"></div>Base / Resultado</div>
+                </div>
+                <div class="wf-canvas-wrap">
+                  <canvas id="chartWaterfall"></canvas>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="right-col">
+
+            <!-- GRÁFICO LÍNEAS -->
+            <div class="panel lines-panel">
+              <div class="panel-hdr">
+                <span class="panel-title">Ventas vs Costo de Ventas · mensual 2022</span>
+                <span style="font-size:8px;font-weight:600;color:var(--t3);background:var(--navy-lt);padding:2px 8px;border-radius:20px">En miles $</span>
+              </div>
+              <div class="lines-inner">
+                <div class="chart-legend">
+                  <div class="leg-item"><div class="leg-dot" style="background:var(--navy)"></div>Ventas Netas</div>
+                  <div class="leg-item"><div class="leg-dot" style="background:var(--orange)"></div>Costo de Ventas</div>
+                </div>
+                <div class="lines-canvas-wrap">
+                  <canvas id="chartVentasCosto"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- SEGMENTOS -->
+            <div class="seg-grid">
+              <div class="seg-panel">
+                <div class="panel-hdr" style="padding:6px 12px">
+                  <span class="panel-title">Ventas · segmento</span>
+                  <span style="font-size:8px;font-weight:600;color:var(--navy);background:var(--navy-lt);padding:1px 7px;border-radius:20px">YTD</span>
+                </div>
+                <div class="seg-body">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
+                      <span style="font-size:10px;color:var(--t1);font-weight:500">Bienes</span>
+                      <span style="font-size:11px;color:var(--navy);font-weight:800">136.660<sup style="font-size:7.5px;color:var(--t3);font-weight:400">K</sup></span>
+                    </div>
+                    <div class="seg-bar-wrap"><div class="seg-bar" style="width:79%;background:var(--navy)"></div></div>
+                    <div style="font-size:8px;color:var(--t3)">79.3% del total</div>
+                  </div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
+                      <span style="font-size:10px;color:var(--t1);font-weight:500">Servicios</span>
+                      <span style="font-size:11px;color:var(--orange);font-weight:800">35.770<sup style="font-size:7.5px;color:var(--t3);font-weight:400">K</sup></span>
+                    </div>
+                    <div class="seg-bar-wrap"><div class="seg-bar" style="width:21%;background:var(--orange)"></div></div>
+                    <div style="font-size:8px;color:var(--t3)">20.7% del total</div>
+                  </div>
+                  <div style="border-top:1px solid var(--border);padding-top:5px;display:flex;justify-content:space-between">
+                    <span style="font-size:8px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;align-self:center">Total</span>
+                    <span style="font-size:12px;font-weight:800;color:var(--navy)">172.430<sup style="font-size:8px;color:var(--t3);font-weight:400">K</sup></span>
+                  </div>
+                </div>
+              </div>
+              <div class="seg-panel">
+                <div class="panel-hdr" style="padding:6px 12px">
+                  <span class="panel-title">Costo · segmento</span>
+                  <span style="font-size:8px;font-weight:600;color:var(--orange);background:var(--orange-lt);padding:1px 7px;border-radius:20px">YTD</span>
+                </div>
+                <div class="seg-body">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
+                      <span style="font-size:10px;color:var(--t1);font-weight:500">Bienes</span>
+                      <span style="font-size:11px;color:var(--orange);font-weight:800">38.390<sup style="font-size:7.5px;color:var(--t3);font-weight:400">K</sup></span>
+                    </div>
+                    <div class="seg-bar-wrap"><div class="seg-bar" style="width:98.7%;background:var(--orange)"></div></div>
+                    <div style="font-size:8px;color:var(--t3)">98.7% del total</div>
+                  </div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px">
+                      <span style="font-size:10px;color:var(--t1);font-weight:500">Servicios</span>
+                      <span style="font-size:11px;color:var(--t2);font-weight:800">504<sup style="font-size:7.5px;color:var(--t3);font-weight:400">K</sup></span>
+                    </div>
+                    <div class="seg-bar-wrap"><div class="seg-bar" style="width:1.3%;background:var(--t3)"></div></div>
+                    <div style="font-size:8px;color:var(--t3)">1.3% del total</div>
+                  </div>
+                  <div style="border-top:1px solid var(--border);padding-top:5px;display:flex;justify-content:space-between">
+                    <span style="font-size:8px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;align-self:center">Total</span>
+                    <span style="font-size:12px;font-weight:800;color:var(--orange)">38.894<sup style="font-size:8px;color:var(--t3);font-weight:400">K</sup></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- NARRATIVA -->
+        <div class="narr">
+          <div class="narr-tags">
+            <span class="ntag navy">YTD 2022</span>
+            <span class="ntag good">Ventas +109%</span>
+            <span class="ntag warn">Util. -12% vs Ppto</span>
+          </div>
+          <div class="narr-sep"></div>
+          <div class="narr-text">
+            <strong>Rentabilidad saludable</strong> — margen neto del <em>12.6%</em>, utilidad acumulada <em>$27.379K</em>. Las <strong>Ventas Netas</strong> superaron el presupuesto (+108.9%), sin embargo la <span class="neg">Utilidad Neta quedó 12.2% bajo el objetivo</span>. El <span class="pos">Costo de Ventas fue favorable (-1.5K)</span>, pero Otros Ingresos y Gastos acumularon <span class="neg">-2.0K de desviación desfavorable</span>, siendo el principal driver del gap.
+          </div>
+          <div class="narr-alert">Revisar Otros Ingresos y Gastos en H2 2022 — concentran la mayor desviación vs presupuesto.</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <!-- /DASHBOARD -->
+
+  <!-- ═══════════ PANEL CLAUDE ═══════════ -->
+  <div class="claude-panel">
+
+    <div class="claude-header">
+      <div class="claude-logo">🤖</div>
+      <div class="claude-hdr-text">
+        <div class="claude-hdr-title">Analista IA · EduIntelligence</div>
+        <div class="claude-hdr-sub">Powered by Claude · Estado de Resultados 2022</div>
+      </div>
+      <div class="claude-status"></div>
+    </div>
+
+    <div class="claude-actions">
+      <div class="claude-actions-label">Análisis rápido</div>
+      <div class="action-btns">
+        <button class="action-btn" onclick="quickAnalysis('drivers')">¿Por qué el gap vs presupuesto?</button>
+        <button class="action-btn" onclick="quickAnalysis('riesgo')">¿Qué riesgos identificas?</button>
+        <button class="action-btn" onclick="quickAnalysis('ebitda')">Explica el EBITDA</button>
+        <button class="action-btn" onclick="quickAnalysis('acciones')">Acciones prioritarias</button>
+        <button class="action-btn" onclick="quickAnalysis('pico')">¿Por qué el pico en oct/nov?</button>
+      </div>
+    </div>
+
+    <div class="claude-chat" id="claudeChat">
+      <div class="msg assistant">
+        <div class="msg-label">Analista IA</div>
+        <div class="msg-bubble">
+          Hola. Estoy analizando el <strong>Estado de Resultados YTD 2022</strong> de EduIntelligence Academy.<br><br>
+          Puedo explicar cualquier métrica, identificar drivers de variación o sugerir acciones concretas. Usa los botones de arriba o escribe tu pregunta directamente.
+        </div>
+      </div>
+    </div>
+
+    <div class="claude-input-wrap">
+      <div class="input-row">
+        <textarea class="claude-input" id="claudeInput"
+          placeholder="Pregunta sobre los datos del dashboard..."
+          rows="1"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+      </div>
+    </div>
+
+    <div class="claude-footer">
+      Análisis sobre datos reales · <span>EduIntelligence Academy FY2022</span>
+    </div>
+
+  </div>
+  <!-- /PANEL CLAUDE -->
+
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   COLORES
+═══════════════════════════════════════════════ */
+const C = {
+  navy:'#07074E', navyLt:'#EEEEF9', orange:'#E87202', orangeLt:'#FEF3E8',
+  bad:'#CC1B00', badBg:'#FFF0EE', warn:'#B87800', warnBg:'#FFFBEB',
+  good:'#009F00', goodBg:'#F0FDF0',
+  t2:'#44446A', t3:'#8888AA', t4:'#BBBBCC',
+  border:'#E4E4EF', surface2:'#F8F8FB', bg:'#F2F2F2', surface:'#FFFFFF'
+};
+
+/* ═══════════════════════════════════════════════
+   DATOS P&L
+═══════════════════════════════════════════════ */
+const erRows = [
+  { label:'Ventas Netas',                    ppto:160993, pptoPct:'100.0%', real:172425, realPct:'100.0%', varK: 11431, varPct:  7.1, type:'sub', impacto: 1 },
+  { label:'Costo de Ventas',                 ppto: 40442, pptoPct: '25.1%', real: 38894, realPct: '22.6%', varK: -1548, varPct: -3.8, type:'reg', impacto: 1 },
+  { label:'Utilidad Bruta',                  ppto:120551, pptoPct: '74.9%', real:133531, realPct: '77.4%', varK: 12980, varPct: 10.8, type:'sub', impacto: 1 },
+  { label:'Gastos de Operación',             ppto: 74025, pptoPct: '46.0%', real: 71358, realPct: '41.4%', varK: -2668, varPct: -3.6, type:'reg', impacto: 1 },
+  { label:'EBITDA',                          ppto: 64840, pptoPct: '40.3%', real: 62173, realPct: '36.1%', varK: -2667, varPct: -4.1, type:'sub', impacto:-1 },
+  { label:'Depreciaciones y Amortizaciones', ppto: 18312, pptoPct: '11.4%', real: 17810, realPct: '10.3%', varK:  -502, varPct: -2.7, type:'reg', impacto: 1 },
+  { label:'Otros Ingresos y Gastos',         ppto: 15363, pptoPct:  '9.5%', real: 16983, realPct:  '9.8%', varK:  1620, varPct: 10.5, type:'reg', impacto:-1 },
+  { label:'Impuesto Sobre la Renta',         ppto:     0, pptoPct:  '0.0%', real:     0, realPct:  '0.0%', varK:     0, varPct:  0,   type:'reg', impacto: 0 },
+  { label:'Utilidad Neta Operativa',         ppto: 31163, pptoPct: '19.4%', real: 27379, realPct: '15.9%', varK: -3783, varPct:-12.1, type:'tot', impacto:-1 },
+];
+
+/* ═══════════════════════════════════════════════
+   CONTEXTO FINANCIERO PARA CLAUDE
+═══════════════════════════════════════════════ */
+const CONTEXTO_FINANCIERO = `
+Eres un analista financiero senior especializado en dashboards de inteligencia de negocio.
+Estás analizando el Estado de Resultados YTD 2022 de EduIntelligence Academy.
+
+DATOS REALES DEL PERÍODO (en miles USD):
+- Ventas Netas: $172,425K real vs $160,993K presupuesto → +$11,431K (+7.1%) ✅ FAVORABLE
+- Costo de Ventas: $38,894K real vs $40,442K presupuesto → -$1,548K (-3.8%) ✅ FAVORABLE  
+- Utilidad Bruta: $133,531K real vs $120,551K presupuesto → +$12,980K (+10.8%) ✅ FAVORABLE
+- Gastos de Operación: $71,358K real vs $74,025K presupuesto → -$2,668K (-3.6%) ✅ FAVORABLE
+- EBITDA: $62,173K real vs $64,840K presupuesto → -$2,667K (-4.1%) ⚠️ DESFAVORABLE
+- Depreciaciones: $17,810K real vs $18,312K presupuesto → -$502K (-2.7%) ✅ FAVORABLE
+- Otros Ingresos y Gastos: $16,983K real vs $15,363K presupuesto → +$1,620K (+10.5%) ⚠️ DESFAVORABLE
+- Utilidad Neta: $27,379K real vs $31,163K presupuesto → -$3,783K (-12.1%) ⚠️ DESFAVORABLE
+
+KPIs CLAVE:
+- EBITDA: $62,173K | Margen EBITDA: 18.6%
+- Utilidad Neta: $27,379K | Margen Neto: 12.6% (objetivo: 15%)
+- Crecimiento vs Año Anterior: +83.8% en Utilidad Neta
+- Margen Bruto: 77.4% (vs 74.9% presupuestado)
+
+VENTAS POR SEGMENTO:
+- Bienes: $136,660K (79.3% del total)
+- Servicios: $35,770K (20.7% del total)
+
+COSTO POR SEGMENTO:
+- Bienes: $38,390K (98.7% del total de costos)
+- Servicios: $504K (1.3%)
+
+VENTAS MENSUALES (miles USD):
+Ene:10,484 | Feb:10,359 | Mar:10,416 | Abr:9,549 | May:9,942 | Jun:10,073 |
+Jul:9,924 | Ago:9,483 | Sep:19,415 | Oct:27,388 | Nov:21,524 | Dic:23,867
+
+COSTO DE VENTAS MENSUAL (miles USD):
+Ene:387 | Feb:1,112 | Mar:825 | Abr:396 | May:384 | Jun:469 |
+Jul:327 | Ago:38 | Sep:10,431 | Oct:13,461 | Nov:8,738 | Dic:2,328
+
+DIAGNÓSTICO PRINCIPAL:
+El gap de -$3,783K en Utilidad Neta se explica principalmente por:
+1. Otros Ingresos y Gastos: +$1,620K desfavorable (mayor gasto neto del esperado)
+2. EBITDA: -$2,667K pese a ventas favorables (eficiencia operativa)
+El Costo de Ventas y Gastos Operativos fueron FAVORABLES, lo que indica buena gestión de costos.
+El problema está en "Otros IG" y en el salto de costos en Sep-Oct (que coincide con el pico de ventas).
+
+REGLAS DE RESPUESTA:
+- Responde SIEMPRE en español neutro (sin acentos regionales)
+- Sé conciso y directo: máximo 180 palabras por respuesta
+- Enfócate en el impacto en decisiones de negocio, no solo en los números
+- Usa negritas con **texto** para KPIs importantes
+- Usa emojis de semáforo (🟢 🟡 🔴) para estados
+- Termina siempre con UNA acción concreta recomendada
+`;
+
+/* ═══════════════════════════════════════════════
+   TABLA P&L
+═══════════════════════════════════════════════ */
+function fmt(n) {
+  if (n === 0) return '—';
+  return n.toLocaleString('es-ES', { maximumFractionDigits:0 });
+}
+
+function buildTable() {
+  const tbody = document.getElementById('erTbody');
+  const nonZero = erRows.filter(r => r.varK !== 0).map(r => Math.abs(r.varK));
+  const maxVar  = Math.max(...nonZero);
+
+  erRows.forEach(row => {
+    const tr = document.createElement('tr');
+    if (row.type === 'sub') tr.classList.add('sub');
+    if (row.type === 'tot') tr.classList.add('tot');
+
+    const isNeutral = row.varK === 0 || row.impacto === 0;
+    const goesRight = row.impacto === 1;
+    const BAR_MAX = 42;
+    const barPx  = isNeutral ? 0 : Math.round((Math.abs(row.varK) / maxVar) * BAR_MAX);
+    const sign   = row.varK > 0 ? '+' : '';
+    const varTxt = isNeutral ? '—' : sign + row.varK.toLocaleString('es-ES', { maximumFractionDigits:0 });
+
+    let miniBarHTML = '';
+    if (isNeutral) {
+      miniBarHTML = `<div class="mini-bar-wrap"><div class="mini-bar-axis"></div><span class="mini-val neu">—</span></div>`;
+    } else if (goesRight) {
+      miniBarHTML = `<div class="mini-bar-wrap"><div class="mini-bar-axis"></div>
+        <div class="mini-bar pos" style="width:${barPx}px;left:calc(38% + 1px);right:auto"></div>
+        <span class="mini-val pos" style="left:calc(38% + ${barPx + 5}px);right:auto">${varTxt}</span></div>`;
+    } else {
+      miniBarHTML = `<div class="mini-bar-wrap"><div class="mini-bar-axis"></div>
+        <div class="mini-bar neg" style="width:${barPx}px;right:calc(62% + 1px);left:auto"></div>
+        <span class="mini-val neg" style="right:calc(62% + ${barPx + 5}px);left:auto">${varTxt}</span></div>`;
+    }
+
+    const maxPct = Math.max(...erRows.filter(r => r.varPct !== 0).map(r => Math.abs(r.varPct)));
+    const LOL_MAX = 26;
+    const lolPx  = isNeutral ? 0 : Math.round((Math.abs(row.varPct) / maxPct) * LOL_MAX);
+    const pSign  = row.varPct > 0 ? '+' : '';
+    const pctTxt = isNeutral ? '—' : pSign + row.varPct.toFixed(1) + '%';
+
+    let lolHTML = '';
+    if (isNeutral) {
+      lolHTML = `<div class="lol-wrap"><div class="lol-axis"></div><span class="lol-val neu">—</span></div>`;
+    } else if (goesRight) {
+      lolHTML = `<div class="lol-wrap"><div class="lol-axis"></div>
+        <div style="position:absolute;height:1.5px;background:var(--good);left:calc(38% + 1px);width:${lolPx}px;top:50%;transform:translateY(-50%)"></div>
+        <div style="position:absolute;width:6px;height:6px;border-radius:50%;background:var(--good);left:calc(38% + ${lolPx - 1}px);top:50%;transform:translateY(-50%)"></div>
+        <span class="lol-val pos" style="left:calc(38% + ${lolPx + 9}px)">${pctTxt}</span></div>`;
+    } else {
+      lolHTML = `<div class="lol-wrap"><div class="lol-axis"></div>
+        <div style="position:absolute;height:1.5px;background:var(--bad);right:calc(62% + 1px);width:${lolPx}px;top:50%;transform:translateY(-50%)"></div>
+        <div style="position:absolute;width:6px;height:6px;border-radius:50%;background:var(--bad);right:calc(62% + ${lolPx - 1}px);top:50%;transform:translateY(-50%)"></div>
+        <span class="lol-val neg" style="right:calc(62% + ${lolPx + 9}px)">${pctTxt}</span></div>`;
+    }
+
+    const ebitdaPct = row.label === 'EBITDA' && row.impacto === -1 ? 'color:var(--bad);font-weight:600' : '';
+    tr.innerHTML = `
+      <td>${row.label}</td>
+      <td class="r">${fmt(row.ppto)}</td>
+      <td class="pct-sep">${row.pptoPct}</td>
+      <td class="r sep">${fmt(row.real)}</td>
+      <td class="pct" style="${ebitdaPct}">${row.realPct}</td>
+      <td class="mini-bar-cell">${miniBarHTML}</td>
+      <td class="lol-cell">${lolHTML}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ═══════════════════════════════════════════════
+   CANVAS — WATERFALL Y LÍNEAS
+═══════════════════════════════════════════════ */
+function dpr() { return window.devicePixelRatio || 1; }
+function setupCanvas(canvas, w, h) {
+  const r = dpr();
+  canvas.width = w * r; canvas.height = h * r;
+  canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(r, r);
+  return ctx;
+}
+function roundRect(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w/2, h/2);
+  ctx.beginPath();
+  ctx.moveTo(x+rr, y); ctx.arcTo(x+w,y,x+w,y+h,rr);
+  ctx.arcTo(x+w,y+h,x,y+h,rr); ctx.arcTo(x,y+h,x,y,rr);
+  ctx.arcTo(x,y,x+w,y,rr); ctx.closePath();
+}
+
+function drawWaterfall() {
+  const wrap = document.querySelector('.wf-canvas-wrap');
+  const physW = wrap.getBoundingClientRect().width;
+  const physH = wrap.getBoundingClientRect().height;
+  const canvas = document.getElementById('chartWaterfall');
+  const ctx = setupCanvas(canvas, physW, physH);
+  const bars = [
+    { label:'Ppto',      value:31.195, start:0,      type:'base'   },
+    { label:'Costo VE',  value: 1.548, start:31.195, type:'pos'    },
+    { label:'Otros IG',  value:-2.0,   start:32.743, type:'neg'    },
+    { label:'Gtos. Op.', value: 0.642, start:30.743, type:'pos'    },
+    { label:'Deprec.',   value:-0.21,  start:31.385, type:'neg'    },
+    { label:'Mix/Vol.',  value:-4.006, start:31.175, type:'neg'    },
+    { label:'Real',      value:27.379, start:0,      type:'result' },
+  ];
+  const PAD_L=20, PAD_R=10, PAD_T=22, PAD_B=22;
+  const cw=physW-PAD_L-PAD_R; const ch=physH-PAD_T-PAD_B;
+  const n=bars.length; const slot=cw/n; const barW=Math.floor(slot*.52);
+  const maxVal=36;
+  const scaleY = v => Math.round(PAD_T + ch - (v/maxVal)*ch);
+  const barX   = i => Math.round(PAD_L + i*slot + (slot-barW)/2);
+  ctx.strokeStyle=C.border; ctx.lineWidth=0.5;
+  [0,12,24,36].forEach(v => {
+    const y=scaleY(v);
+    ctx.beginPath(); ctx.moveTo(PAD_L,y); ctx.lineTo(physW-PAD_R,y); ctx.stroke();
+    ctx.fillStyle=C.t3; ctx.font='7px Inter,sans-serif'; ctx.textAlign='right';
+    ctx.fillText(v===0?'0K':v+'K', PAD_L-3, y+3);
+  });
+  const rects = bars.map((b,i) => {
+    let yTop, yBot;
+    if (b.type==='base'||b.type==='result') { yTop=scaleY(b.value); yBot=scaleY(0); }
+    else { const end=b.start+b.value; yTop=scaleY(Math.max(b.start,end)); yBot=scaleY(Math.min(b.start,end)); }
+    return { x:barX(i), yTop, yBot, h:Math.max(yBot-yTop,3) };
+  });
+  bars.forEach((b,i) => {
+    const {x,yTop,h} = rects[i];
+    const color = b.type==='base'||b.type==='result' ? C.navy : (b.type==='pos'?C.good:C.bad);
+    const alpha = b.type==='result'?.72:.88;
+    roundRect(ctx,x,yTop,barW,h,3);
+    ctx.fillStyle=color; ctx.globalAlpha=alpha; ctx.fill(); ctx.globalAlpha=1;
+    const label = (b.type==='base'||b.type==='result') ? b.value.toFixed(1)+'K' : (b.value>0?'+':'')+b.value.toFixed(1)+'K';
+    ctx.fillStyle=color; ctx.font='bold 8px Inter,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(label, x+barW/2, yTop-4);
+    ctx.fillStyle=C.t3; ctx.font='7.5px Inter,sans-serif'; ctx.textAlign='center';
+    ctx.fillText(b.label, x+barW/2, physH-4);
+    if (i<n-1) {
+      const nextEnd = b.type==='base'?scaleY(b.value): b.type==='result'?null: scaleY(b.start+b.value);
+      if (nextEnd!==null) {
+        ctx.beginPath(); ctx.moveTo(x+barW,nextEnd); ctx.lineTo(barX(i+1),nextEnd);
+        ctx.strokeStyle=C.t4; ctx.lineWidth=1; ctx.setLineDash([3,2]); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+  });
+}
+
+function drawVentasCosto() {
+  const wrap = document.querySelector('.lines-canvas-wrap');
+  const physW = wrap.getBoundingClientRect().width;
+  const physH = wrap.getBoundingClientRect().height;
+  const canvas = document.getElementById('chartVentasCosto');
+  const ctx = setupCanvas(canvas, physW, physH);
+  const meses  = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+  const ventas = [10484,10359,10416,9549,9942,10073,9924,9483,19415,27388,21524,23867];
+  const costos = [387,1112,825,396,384,469,327,38,10431,13461,8738,2328];
+  const PAD_L=30,PAD_R=12,PAD_T=14,PAD_B=20;
+  const cw=physW-PAD_L-PAD_R; const ch=physH-PAD_T-PAD_B;
+  const maxVal=30000; const step=cw/11;
+  const sy = v => Math.round(PAD_T+ch-(v/maxVal)*ch);
+  const sx = i => Math.round(PAD_L+i*step);
+  ctx.strokeStyle=C.border; ctx.lineWidth=0.8; ctx.setLineDash([3,3]);
+  [0,10000,20000,30000].forEach(v => {
+    const y=sy(v); ctx.beginPath(); ctx.moveTo(PAD_L,y); ctx.lineTo(physW-PAD_R,y); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  [0,10000,20000,30000].forEach(v => {
+    ctx.fillStyle=C.t3; ctx.font='7px Inter,sans-serif'; ctx.textAlign='right';
+    ctx.fillText(v===0?'0 mil':(v/1000)+' mil', PAD_L-4, sy(v)+3);
+  });
+  function smoothPath(pts) {
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i=0;i<pts.length-1;i++) {
+      const p0=pts[i>0?i-1:0], p1=pts[i], p2=pts[i+1], p3=pts[i+2<pts.length?i+2:pts.length-1];
+      const cp1x=p1.x+(p2.x-p0.x)/6, cp1y=p1.y+(p2.y-p0.y)/6;
+      const cp2x=p2.x-(p3.x-p1.x)/6, cp2y=p2.y-(p3.y-p1.y)/6;
+      ctx.bezierCurveTo(cp1x,cp1y,cp2x,cp2y,p2.x,p2.y);
+    }
+  }
+  const ptV = ventas.map((v,i)=>({x:sx(i),y:sy(v)}));
+  const ptC = costos.map((v,i)=>({x:sx(i),y:sy(v)}));
+  ctx.beginPath(); smoothPath(ptV); ctx.strokeStyle=C.navy; ctx.lineWidth=2; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.stroke();
+  ctx.beginPath(); smoothPath(ptC); ctx.strokeStyle=C.orange; ctx.lineWidth=2; ctx.lineJoin='round'; ctx.lineCap='round'; ctx.stroke();
+  ptV.forEach(p => { ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fillStyle=C.navy; ctx.fill(); ctx.strokeStyle='white'; ctx.lineWidth=1; ctx.stroke(); });
+  ptC.forEach(p => { ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fillStyle=C.orange; ctx.fill(); ctx.strokeStyle='white'; ctx.lineWidth=1; ctx.stroke(); });
+  ctx.fillStyle=C.navy; ctx.font='bold 8px Inter,sans-serif'; ctx.textAlign='center'; ctx.fillText('27.4K',sx(9),sy(ventas[9])-9);
+  ctx.fillStyle=C.orange; ctx.font='bold 7.5px Inter,sans-serif'; ctx.textAlign='center'; ctx.fillText('10.4K',sx(8),sy(costos[8])-8);
+  meses.forEach((m,i) => {
+    const hi=i===8||i===9;
+    ctx.fillStyle=i===9?C.navy:(i===8?C.orange:C.t4);
+    ctx.font=hi?'bold 7.5px Inter,sans-serif':'7.5px Inter,sans-serif';
+    ctx.textAlign='center'; ctx.fillText(m,sx(i),physH-3);
+  });
+}
+
+function initCharts() {
+  const wfWrap = document.querySelector('.wf-canvas-wrap');
+  const lcWrap = document.querySelector('.lines-canvas-wrap');
+  if (wfWrap.getBoundingClientRect().width > 0 && lcWrap.getBoundingClientRect().width > 0) {
+    drawWaterfall(); drawVentasCosto();
+  } else { setTimeout(initCharts, 30); }
+}
+
+/* ═══════════════════════════════════════════════
+   PANEL CLAUDE — IA
+═══════════════════════════════════════════════ */
+let isLoading = false;
+const chatHistory = [];
+
+const quickPrompts = {
+  drivers:  '¿Cuáles son los principales drivers que explican el gap de -$3,783K en Utilidad Neta vs presupuesto?',
+  riesgo:   '¿Qué riesgos financieros identificas en este Estado de Resultados para el próximo período?',
+  ebitda:   'Explica por qué el EBITDA quedó bajo el presupuesto a pesar de que las ventas fueron favorables.',
+  acciones: '¿Cuáles son las 3 acciones prioritarias que debería tomar la dirección con base en estos resultados?',
+  pico:     '¿Qué explica el pico de ventas y costos en septiembre-octubre de 2022?',
+};
+
+function quickAnalysis(tipo) {
+  const pregunta = quickPrompts[tipo];
+  if (pregunta) sendMessage(pregunta);
+}
+
+function addMsg(role, text) {
+  const chat = document.getElementById('claudeChat');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  const label = role === 'user' ? 'Tú' : 'Analista IA';
+  const formattedText = text
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '<br>');
+  div.innerHTML = `<div class="msg-label">${label}</div><div class="msg-bubble">${formattedText}</div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function addLoading() {
+  const chat = document.getElementById('claudeChat');
+  const div = document.createElement('div');
+  div.className = 'msg assistant loading';
+  div.id = 'loadingMsg';
+  div.innerHTML = `<div class="msg-label">Analista IA</div>
+    <div class="msg-bubble">Analizando datos <div class="dots"><span></span><span></span><span></span></div></div>`;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeLoading() {
+  const el = document.getElementById('loadingMsg');
+  if (el) el.remove();
+}
+
+async function sendMessage(overrideText) {
+  if (isLoading) return;
+  const input = document.getElementById('claudeInput');
+  const text  = overrideText || input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  addMsg('user', text);
+
+  chatHistory.push({ role: 'user', content: text });
+
+  isLoading = true;
+  document.getElementById('sendBtn').disabled = true;
+  addLoading();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: CONTEXTO_FINANCIERO,
+        messages: chatHistory,
+      })
+    });
+
+    const data = await response.json();
+    const reply = data?.content?.[0]?.text || 'No se pudo obtener respuesta.';
+
+    chatHistory.push({ role: 'assistant', content: reply });
+    removeLoading();
+    addMsg('assistant', reply);
+
+  } catch (err) {
+    removeLoading();
+    addMsg('assistant', '⚠️ Error de conexión. Verifica que la API key esté configurada en el servidor.');
+    chatHistory.pop();
+  }
+
+  isLoading = false;
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+buildTable();
+if (document.readyState === 'complete') { initCharts(); }
+else { window.addEventListener('load', initCharts); }
+</script>
+</body>
+</html>
